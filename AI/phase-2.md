@@ -12,6 +12,7 @@ SalesPilot owns its prospect catalog. Research starts by searching that catalog;
 - Authenticated `GET /api/prospects/search` endpoint for companies and people. Results are limited to approved shared records plus private records saved in the active workspace; private evidence stays in its owning workspace.
 - Authenticated, idempotent `POST /api/prospects/saves` endpoint. Private records from another workspace cannot be saved by guessing an ID.
 - Prospect database UI wired to catalog search and workspace saves, with loading, empty, and error states.
+- Companies and Leads dashboard pages wired to the active workspace's saved catalog records, with evidence visibility scoped to approved shared evidence or the owning workspace.
 - Prisma migrations applied to local PostgreSQL and generated Prisma Client.
 - Better Auth email/password and organization configuration, auth routes, and membership guards.
 
@@ -34,6 +35,5 @@ SalesPilot owns its prospect catalog. Research starts by searching that catalog;
 ## Remaining work
 
 1. Connect a research agent to approved discovery sources. No live crawler/search provider is configured, so new prospects cannot yet be discovered automatically.
-2. Connect the sign-in UI to account state, add sign-out, and show the active workspace in navigation.
-3. Add record corrections, suppression/removal, freshness refresh, and source-policy administration.
-4. Configure transactional email before enabling production sign-up, verification, password resets, or invitations.
+2. Add record corrections, suppression/removal, freshness refresh, and source-policy administration.
+3. Configure transactional email before enabling production sign-up, verification, password resets, or invitations.

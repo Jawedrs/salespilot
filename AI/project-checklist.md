@@ -51,16 +51,16 @@ Use this file as the source of truth for project progress. Check an item only wh
 
 ## Phase 3 — Dashboard UI
 
-**Status: Partial. Design is approved and the Prospect database screen now uses SalesPilot's catalog APIs. Agent discovery, saved Companies/Leads pages, and campaign actions remain incomplete.**
+**Status: Partial. Design is approved; the Prospect database, Companies, and Leads pages now read and save against SalesPilot's workspace-scoped catalog. Agent discovery and campaign actions remain incomplete.**
 
 - [x] Build the approved app shell, navigation, and responsive layout.
 - [x] Build Overview with campaign activity, positive replies, meetings, and next actions (example metrics).
-- [ ] Build Companies with database search, filters, fit, source, and persistent save actions. Current view still filters example accounts; saved catalog view is not connected.
-- [x] Build Leads with decision makers, roles, company, example email status, and campaign stage.
+- [x] Connect Companies to the active workspace's saved catalog records with search, industry filtering, source evidence, sharing scope, and empty/access states.
+- [x] Connect Leads to the active workspace's saved people with search, company, email status, source evidence, sharing scope, and empty/access states.
 - [x] Build campaign setup and workbench for database, website, and combined discovery (preview interactions only).
 - [x] Add loading, error, permission, and empty states for catalog search and saves.
 - [x] Review rendered desktop screens against the approved direction and capture the Overview, Companies, Leads, Prospect database, campaign setup/workbench, and Replies views in [`screenshots/`](../screenshots/).
-- [ ] Review the updated catalog-backed Prospect database at desktop and narrow viewports and capture screenshots. Prior preview screenshots predate this connected screen.
+- [ ] Review the updated catalog-backed database, Companies, and Leads at desktop and narrow viewports and capture screenshots. Prior preview screenshots predate these connected screens.
 - [x] Verify dashboard routes return HTTP 200 in the running local app.
 - [x] Implement workspace-gated search against SalesPilot's own prospect catalog and idempotent save-to-workspace endpoints; source ingestion enforces deduplication and requires explicit evidence approval for shared visibility.
 - [ ] Connect the research agent to authorized discovery sources, check the catalog first, and ingest new sourced records automatically.
