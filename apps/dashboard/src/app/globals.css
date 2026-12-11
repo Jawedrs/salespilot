@@ -218,6 +218,12 @@ button { color: inherit; }
 .database-search-wrap .demo-hint { margin: 9px 0 0 2px; }
 .catalog-message { margin: 8px 2px 0; color: var(--muted); font-size: 10.5px; }
 .catalog-error { color: var(--red); }
+.catalog-signin-state { display: flex; align-items: center; gap: 14px; padding: 22px; }
+.catalog-signin-state > .empty-icon { flex: 0 0 auto; }
+.catalog-signin-copy { min-width: 0; flex: 1; }
+.catalog-signin-copy h2 { margin: 0; color: var(--ink); font-size: 13px; font-weight: 610; }
+.catalog-signin-copy p { margin: 5px 0 0; color: var(--muted); font-size: 10.5px; line-height: 1.5; }
+.catalog-signin-actions { display: flex; flex: 0 0 auto; gap: 7px; }
 .source-link { display: inline-flex; align-items: center; gap: 3px; color: var(--green-dark); font-size: 10px; }
 .source-link:hover { text-decoration: underline; }
 .source-pending { color: #898b84; font-size: 9.5px; }
@@ -430,6 +436,9 @@ button { color: inherit; }
   .database-search input[type="search"] { width: 100%; height: 26px; }
   .database-search .button { width: 100%; grid-column: 1 / -1; }
   .companies-meta, .list-toolbar-bottom { align-items: flex-start; flex-direction: column; }
+  .catalog-signin-state { align-items: flex-start; flex-wrap: wrap; padding: 16px; }
+  .catalog-signin-copy { flex-basis: calc(100% - 52px); }
+  .catalog-signin-actions { width: 100%; margin-left: 43px; }
   .main-content { padding: 23px 15px 40px; }
   .page-header { align-items: flex-start; flex-direction: column; gap: 14px; margin-bottom: 18px; }
   .page-header h1 { font-size: 22px; }

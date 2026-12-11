@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Building2, Check, Database, Globe2, Search, Users } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Building2, Check, Database, Globe2, LockKeyhole, Search, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 
 type Evidence = { sourceName: string; sourceUrl: string; summary: string; observedAt: string; confidence: number | null };
@@ -75,6 +76,16 @@ export function ProspectDatabase({ initialQuery = "" }: { initialQuery?: string 
       <span className="catalog-source-note"><Globe2 size={14} />SalesPilot catalog</span>
     </div>
     <section className="panel">
+      {!loading && error === "Authentication required." ? (
+        <div className="catalog-signin-state">
+          <span className="empty-icon"><LockKeyhole size={18} /></span>
+          <div className="catalog-signin-copy">
+            <h2>Sign in to search your prospect catalog</h2>
+            <p>Prospect searches and saved leads are scoped to your workspace, so your team’s private records stay private.</p>
+          </div>
+          <div className="catalog-signin-actions"><Link className="button button-primary" href="/sign-in">Sign in</Link><Link className="button button-secondary" href="/sign-up">Create a workspace</Link></div>
+        </div>
+      ) : <>
       <div className="database-search-wrap">
         <form className="search-field database-search" onSubmit={(event) => { event.preventDefault(); setSubmittedQuery(query.trim()); }}>
           <Search size={16} /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={type === "companies" ? "Company, industry, location, or domain" : "Name, role, email, or company"} aria-label="Search SalesPilot prospect catalog" />
@@ -103,6 +114,7 @@ export function ProspectDatabase({ initialQuery = "" }: { initialQuery?: string 
       </tbody></table></div>}
       {!loading && !error && results.length === 0 ? <div className="empty-state"><span className="empty-icon">{type === "companies" ? <Building2 size={18} /> : <Users size={18} />}</span><h3>{submittedQuery ? "No matching prospects yet" : "The catalog is ready for prospects"}</h3><p>{submittedQuery ? "SalesPilot will search its catalog first. Agent-led discovery will add new records when a research source is connected." : "No prospect records are available yet. New discoveries will appear here with their source and review status."}</p></div> : null}
       <div className="table-foot"><span>{loading ? "Loading catalog" : `${results.length} ${type}`}</span><span>New discoveries enter the catalog with their source attached</span></div>
+      </>}
     </section>
   </>;
 }
