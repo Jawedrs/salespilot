@@ -57,7 +57,7 @@ Use this file as the source of truth for project progress. Check an item only wh
 - [x] Build Overview with campaign activity, positive replies, meetings, and next actions (example metrics).
 - [x] Connect Companies to the active workspace's saved catalog records with search, industry filtering, source evidence, sharing scope, and empty/access states.
 - [x] Connect Leads to the active workspace's saved people with search, company, email status, source evidence, sharing scope, and empty/access states.
-- [x] Build campaign setup and workbench for database, website, and combined discovery (preview interactions only).
+- [x] Make campaign setup describe catalog-first discovery with automatic public-source research; users provide business context instead of choosing where prospects come from (preview interactions only).
 - [x] Add loading, error, permission, and empty states for catalog search and saves.
 - [x] Review rendered desktop screens against the approved direction and capture the Overview, Companies, Leads, Prospect database, campaign setup/workbench, and Replies views in [`screenshots/`](../screenshots/).
 - [ ] Review the updated catalog-backed database, Companies, and Leads at desktop and narrow viewports and capture screenshots. Prior preview screenshots predate these connected screens.

@@ -318,6 +318,8 @@ button { color: inherit; }
 .onboarding-source { display: flex; align-items: flex-start; gap: 10px; border: 1px solid #e3e8df; border-radius: 8px; background: #f7faf6; padding: 11px 12px; color: #60675e; font-size: 10.5px; }
 .onboarding-source svg { flex: 0 0 auto; color: var(--green-dark); }
 .onboarding-source strong { display: block; margin-bottom: 2px; color: #3c4a3e; font-size: 10.5px; }
+.onboarding-auto-search { align-items: center; }
+.onboarding-auto-icons { display: flex; width: 74px; height: 33px; flex: 0 0 74px; align-items: center; justify-content: center; gap: 4px; border-radius: 8px; background: #e8f3e9; }
 
 /* Campaign workbench */
 .workbench-layout { display: grid; grid-template-columns: 206px minmax(300px, 0.9fr) minmax(380px, 1.1fr); gap: 13px; align-items: start; }
