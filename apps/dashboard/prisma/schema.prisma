@@ -34,6 +34,18 @@ enum CampaignProspectStatus {
   BOUNCED
 }
 
+enum ProspectSharingScope {
+  WORKSPACE
+  SHARED
+}
+
+enum DiscoveryRunStatus {
+  QUEUED
+  RESEARCHING
+  COMPLETED
+  FAILED
+}
+
 model User {
   id            String       @id
   name          String
@@ -112,6 +124,10 @@ model Organization {
   campaigns Campaign[]
   savedCompanies SavedCompany[]
   savedPeople SavedPerson[]
+  discoveryRuns DiscoveryRun[]
+  ownedProspectCompanies ProspectCompany[] @relation("ProspectCompanyOwner")
+  ownedProspectPeople ProspectPerson[] @relation("ProspectPersonOwner")
+  privateProspectEvidence ProspectEvidence[] @relation("ProspectEvidenceOwner")
 
   @@unique([slug])
   @@map("organization")
@@ -128,6 +144,7 @@ model Member {
   createdCampaigns Campaign[] @relation("CampaignCreator")
   savedCompanies SavedCompany[]
   savedPeople SavedPerson[]
+  discoveryRuns DiscoveryRun[]
 
   @@index([organizationId])
   @@index([userId])
@@ -152,14 +169,17 @@ model Invitation {
   @@map("invitation")
 }
 
-// Explee's database records are shared prospect inventory. Workspace-owned
-// saves and campaigns are separate so one tenant's selections stay private.
+// Prospect records live in SalesPilot's catalog. A record is shared only after
+// its provenance is reviewed; workspace saves and activity remain tenant-owned.
 model ProspectCompany {
   id              String       @id @default(cuid())
+  ownerOrganizationId String?
+  ownerOrganization Organization? @relation("ProspectCompanyOwner", fields: [ownerOrganizationId], references: [id], onDelete: Cascade)
   source          String
   sourceId        String
   name            String
   domain          String?
+  canonicalDomain String?
   website         String?
   description     String?      @db.Text
   industry        String?
@@ -167,12 +187,15 @@ model ProspectCompany {
   countryCode     String?
   city            String?
   attributes      Json?
+  sharingScope    ProspectSharingScope @default(WORKSPACE)
   updatedAt       DateTime     @updatedAt
   people          ProspectPerson[]
   savedBy         SavedCompany[]
   campaignEntries CampaignProspect[]
+  evidence        ProspectEvidence[]
 
-  @@unique([source, sourceId])
+  @@unique([ownerOrganizationId, source, sourceId])
+  @@unique([ownerOrganizationId, canonicalDomain])
   @@index([domain])
   @@index([countryCode, industry])
   @@map("prospect_company")
@@ -180,6 +203,8 @@ model ProspectCompany {
 
 model ProspectPerson {
   id              String       @id @default(cuid())
+  ownerOrganizationId String?
+  ownerOrganization Organization? @relation("ProspectPersonOwner", fields: [ownerOrganizationId], references: [id], onDelete: Cascade)
   source          String
   sourceId        String
   companyId       String
@@ -190,20 +215,69 @@ model ProspectPerson {
   title           String?
   department      String?
   email           String?
+  normalizedEmail String?
   emailStatus     String?
   profileUrl      String?
+  canonicalProfileUrl String?
   countryCode     String?
   attributes      Json?
+  sharingScope    ProspectSharingScope @default(WORKSPACE)
   updatedAt       DateTime     @updatedAt
   savedBy         SavedPerson[]
   campaignEntries CampaignProspect[]
+  evidence        ProspectEvidence[]
 
-  @@unique([source, sourceId])
+  @@unique([ownerOrganizationId, source, sourceId])
   @@unique([id, companyId])
+  @@unique([ownerOrganizationId, companyId, normalizedEmail])
+  @@unique([ownerOrganizationId, companyId, canonicalProfileUrl])
   @@index([companyId])
   @@index([email])
   @@index([title, department])
   @@map("prospect_person")
+}
+
+model ProspectEvidence {
+  id                String           @id @default(cuid())
+  ownerOrganizationId String?
+  ownerOrganization Organization?   @relation("ProspectEvidenceOwner", fields: [ownerOrganizationId], references: [id], onDelete: Cascade)
+  companyId         String?
+  company           ProspectCompany? @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  personId          String?
+  person            ProspectPerson?   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  sourceName        String
+  sourceUrl         String
+  sourceRecordId    String?
+  fieldName         String?
+  summary           String           @db.Text
+  confidence        Int?
+  sharingApproved   Boolean          @default(false)
+  observedAt        DateTime
+  capturedAt        DateTime         @default(now())
+
+  @@index([companyId, observedAt])
+  @@index([personId, observedAt])
+  @@index([sourceName, sourceRecordId])
+  @@map("prospect_evidence")
+}
+
+model DiscoveryRun {
+  id             String            @id @default(cuid())
+  organizationId String
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdByUserId String
+  createdBy      Member            @relation(fields: [organizationId, createdByUserId], references: [organizationId, userId], onDelete: Cascade)
+  query          String            @db.VarChar(500)
+  status         DiscoveryRunStatus @default(QUEUED)
+  resultCount    Int               @default(0)
+  errorSummary   String?           @db.Text
+  createdAt      DateTime          @default(now())
+  startedAt      DateTime?
+  completedAt    DateTime?
+
+  @@index([organizationId, status, createdAt])
+  @@index([createdByUserId])
+  @@map("discovery_run")
 }
 
 model SavedCompany {

@@ -6,7 +6,7 @@ Use this file as the source of truth for project progress. Check an item only wh
 
 - [x] Research Explee's current product and workflow.
 - [x] Clarify that the customer's own website describes what they sell; it is not the prospect being researched.
-- [x] Confirm two prospect discovery paths: Explee's existing company/contact database and website-based buyer matching. Campaigns can combine them.
+- [x] Confirm two prospect discovery paths: SalesPilot's own shared catalog and website-based buyer matching. Campaigns can combine them.
 - [x] Draft visual direction, tokens, typography/spacing, components, wireframes, and Overview / Companies / Leads / extension concepts in [`DESIGN-SYSTEM.md`](../DESIGN-SYSTEM.md).
 - [ ] Update the design prototype to make database search and website-based matching equally clear.
 - [x] Create a click-through design prototype at [`design-review.html`](../design-review.html).
@@ -23,15 +23,18 @@ Use this file as the source of truth for project progress. Check an item only wh
 - [x] Add `.gitignore`, `.nvmrc`, and initialize the Git repository.
 - [x] TypeScript checks pass across the current workspaces.
 - [x] Create the dashboard application shell and initial product pages (preview data only; see Phase 3).
-- [ ] Create a WXT extension entrypoint and loadable Manifest V3 build.
-- [ ] Add sign-up / sign-in screens and complete the customer onboarding flow.
+- [x] Create and load a WXT extension entrypoint and Manifest V3 build.
+- [x] Add sign-up / sign-in screens and workspace creation/activation onboarding.
 - [ ] Complete acceptance journey: register → workspace → dashboard → extension pairing → analyze business website → save result → view result in dashboard.
 
 ## Phase 2 — Database and authentication
 
-**Status: Partial. Schema is applied to local PostgreSQL; sign-up, sign-in, logout, and a cross-tenant organization-read denial have been verified. A workspace-gated prospect search route exists, but live provider access and persistence-level tenant checks remain.**
+**Status: Partial. Schema is applied to local PostgreSQL; sign-up, sign-in, logout, and cross-tenant catalog isolation have been verified. Live agent discovery and campaign persistence remain.**
 
-- [x] Define Prisma models for Better Auth, organizations, memberships, invitations, shared companies/people, workspace saves, campaigns, segments, and campaign prospects.
+- [x] Define Prisma models for Better Auth, organizations, memberships, invitations, prospect companies/people, source evidence, discovery runs, workspace saves, campaigns, segments, and campaign prospects.
+- [x] Deduplicate prospect companies by normalized domain and contacts by normalized email/profile within each company.
+- [x] Gate cross-workspace catalog visibility on explicit source-evidence approval.
+- [x] Add authenticated catalog search and idempotent workspace-save API routes.
 - [x] Represent database, website, and combined discovery modes.
 - [x] Generate the initial PostgreSQL migration SQL.
 - [x] Configure Better Auth email/password and organization plugin.
@@ -41,24 +44,27 @@ Use this file as the source of truth for project progress. Check an item only wh
 - [x] Start local PostgreSQL 17 and apply the migration with `npm run db:migrate`.
 - [x] Verify registration, login/session creation, and organization creation against PostgreSQL.
 - [x] Verify sign-out invalidates its session and a second account cannot read another workspace through Better Auth (403).
-- [ ] Verify tenant isolation for persisted prospect saves and campaigns when their application APIs are implemented.
+- [x] Verify prospect search/save isolation with two signed-in workspaces: private records stay private; approved shared records are searchable and savable.
+- [ ] Verify campaign tenant isolation when campaign APIs are implemented.
 - [ ] Configure email delivery and verification before enabling production sign-up, password reset, or invitations. Production sign-up is currently disabled.
-- [ ] Add and validate an authorized Explee API key, then run a live prospect search. The server-only company-search endpoint is implemented, workspace-gated, and capped at the first 10 results without enrichment; the schema and endpoint do not provide data until the key is configured.
+- [ ] Connect an authorized discovery source for the SalesPilot research agent. SalesPilot will own the prospect catalog; external services, if used for discovery, are inputs only and must not supply a third-party prospect database.
 
 ## Phase 3 — Dashboard UI
 
-**Status: Partial. Design is approved and the preview dashboard routes render. Live prospect data and campaign actions remain blocked on integrations and persistence.**
+**Status: Partial. Design is approved and the Prospect database screen now uses SalesPilot's catalog APIs. Agent discovery, saved Companies/Leads pages, and campaign actions remain incomplete.**
 
 - [x] Build the approved app shell, navigation, and responsive layout.
 - [x] Build Overview with campaign activity, positive replies, meetings, and next actions (example metrics).
-- [ ] Build Companies with database search, filters, fit, source, and persistent save actions. Current view filters saved example accounts; persistence is not connected.
+- [ ] Build Companies with database search, filters, fit, source, and persistent save actions. Current view still filters example accounts; saved catalog view is not connected.
 - [x] Build Leads with decision makers, roles, company, example email status, and campaign stage.
 - [x] Build campaign setup and workbench for database, website, and combined discovery (preview interactions only).
-- [ ] Add production loading, error, and permission states for database/API-backed operations.
+- [x] Add loading, error, permission, and empty states for catalog search and saves.
 - [x] Review rendered desktop screens against the approved direction and capture the Overview, Companies, Leads, Prospect database, campaign setup/workbench, and Replies views in [`screenshots/`](../screenshots/).
-- [x] Review the Prospect database at a narrow viewport and capture [`mobile-database.png`](../screenshots/mobile-database.png). The results table is horizontally scrollable on narrow screens.
+- [ ] Review the updated catalog-backed Prospect database at desktop and narrow viewports and capture screenshots. Prior preview screenshots predate this connected screen.
 - [x] Verify dashboard routes return HTTP 200 in the running local app.
-- [ ] Implement live prospect search, save-to-workspace, campaign persistence, and email approval/sending.
+- [x] Implement workspace-gated search against SalesPilot's own prospect catalog and idempotent save-to-workspace endpoints; source ingestion enforces deduplication and requires explicit evidence approval for shared visibility.
+- [ ] Connect the research agent to authorized discovery sources, check the catalog first, and ingest new sourced records automatically.
+- [ ] Implement campaign persistence and email approval/sending.
 - [ ] Verify smaller viewport and keyboard-only behavior in browser.
 
 ## Phase 4 — Chrome Extension
@@ -109,9 +115,8 @@ Use this file as the source of truth for project progress. Check an item only wh
 - Full monorepo production build: **passed** (dashboard and Chrome MV3 extension).
 - Chrome extension output: **built** to `apps/extension/.output/chrome-mv3` and loaded in Chrome; the Side Panel opens, while current-site context verification remains pending for the latest build.
 - Local PostgreSQL 17: **running** on `127.0.0.1:5432`; SCRAM password authentication is configured. Initial migration applied and Prisma Client generated.
-- Better Auth: **verified locally** for email/password sign-up, sign-in/session creation, organization creation, sign-out/session invalidation, and denial of a cross-tenant organization read (403). Application data APIs do not exist yet for deeper isolation checks.
-- Prospect source: **server-side Explee company-search endpoint implemented** at `/api/prospects/search/companies`; requires authenticated active workspace membership, limits request definition length, uses a fixed provider URL and 30s timeout, strips upstream data to an explicit company schema, and maps provider quota/credit errors safely. Not live-verified because `EXPLEE_API_KEY` is not configured; provider requires a positive balance even within its free result allowance.
-- Prospect search access check: **unauthenticated POST returned HTTP 401** before provider access; dashboard returned HTTP 200 while dev server was running.
+- Better Auth: **verified locally** for email/password sign-up, sign-in/session creation, organization creation, sign-out/session invalidation, and denial of a cross-tenant organization read (403). Prospect search/save APIs also passed a two-workspace isolation smoke check.
+- Prospect system: SalesPilot-owned catalog, evidence and discovery-run tables, normalized company/contact deduplication, server-side ingestion, workspace-gated search/save APIs, and sign-up/workspace onboarding screens are implemented. Private records and evidence stay within the owning workspace; shared visibility requires explicit approval. Live discovery, sign-out UI, active workspace display, and campaigns remain.
 - Dashboard dev server: running on `http://localhost:3000` (HTTP 200 for the implemented routes).
 - Dashboard routes `/`, `/companies`, `/leads`, `/database`, `/campaigns`, `/campaigns/new`, `/campaigns/demo`, and `/replies`: **HTTP 200**.
 - Dashboard Overview screenshot: [`screenshots/overview.png`](../screenshots/overview.png).
@@ -119,7 +124,7 @@ Use this file as the source of truth for project progress. Check an item only wh
 
 ## Decisions / access still needed
 
-- [ ] Provide authorized Explee database/API access or confirm the licensed prospect-data provider.
+- [ ] Choose and configure an authorized research source for SalesPilot's agent. Explee is a product/workflow reference only; no Explee API key will be used.
 - [ ] Select email delivery provider for verification, password resets, and workspace invites.
 - [ ] Confirm final product name/brand.
 - [x] Review and approve the updated database-plus-website prospecting design before UI implementation.

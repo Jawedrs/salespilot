@@ -1,40 +1,39 @@
-# Phase 2 — Database and authentication
+# Phase 2 — SalesPilot prospect catalog and authentication
 
 ## Scope
 
-Prepare the backend foundation for multi-tenant prospect discovery. The Explee-inspired workflow needs two prospect sources: the shared company/contact inventory and website-based matching from the customer's own business profile. A campaign can use either source or both.
+SalesPilot owns its prospect catalog. Research starts by searching that catalog; when no suitable records exist, the SalesPilot agent will discover prospects from configured sources, attach evidence, and add them to the catalog. Explicitly approved records can be reused across workspaces. Each customer's saved prospects, notes, campaigns, and activity remain workspace-scoped.
 
 ## Delivered
 
-- PostgreSQL Prisma schema and initial SQL migration for Better Auth, organizations, memberships, and invitations.
-- Shared company and decision-maker records, with workspace-scoped saves.
-- Campaigns, buyer segments, and campaign prospect records. Composite foreign keys keep saved rows and campaign records attached to the correct member, organization, campaign, company, person, and segment.
-- Explicit `DATABASE`, `WEBSITE`, and `COMBINED` campaign discovery modes.
-- Better Auth email/password server configuration, organization plugin, Next.js route handlers, and browser auth client.
-- Organization membership and admin guards for server-side tenant access.
-- Shared Zod validation for campaign creation and prospect search filters.
-- Local auth secret generated in ignored `.env.local`; it was not printed or committed.
+- PostgreSQL Prisma schema for Better Auth, organizations, memberships, the prospect catalog, evidence, discovery runs, workspace saves, campaigns, and campaign prospects.
+- Canonical company-domain deduplication and within-company contact deduplication by normalized email or profile URL.
+- Server-side catalog ingestion that preserves known data, adds source evidence, saves discoveries to the requesting workspace, and marks records shared only when evidence explicitly approves it.
+- Authenticated `GET /api/prospects/search` endpoint for companies and people. Results are limited to approved shared records plus private records saved in the active workspace; private evidence stays in its owning workspace.
+- Authenticated, idempotent `POST /api/prospects/saves` endpoint. Private records from another workspace cannot be saved by guessing an ID.
+- Prospect database UI wired to catalog search and workspace saves, with loading, empty, and error states.
+- Prisma migrations applied to local PostgreSQL and generated Prisma Client.
+- Better Auth email/password and organization configuration, auth routes, and membership guards.
 
 ## Security and operations
 
-- Prisma is 7.10.1 with the PostgreSQL driver adapter. Better Auth is 1.7.30.
 - Password length is 12–128 characters. Production requests require a 32-character auth secret and HTTPS auth/trusted origins.
 - Public signup is disabled in production until email verification delivery is configured. Local development signup remains enabled.
-- Global prospect data is separate from tenant-owned saves and campaigns. Application queries must call the organization guard before accessing tenant-owned records.
-- No prospect rows are seeded or represented as real Explee data. This schema is ready for an authorized data integration; it does not provide Explee database access by itself.
+- External discovery credentials must remain server-only. The app does not use an Explee API key or third-party prospect database.
+- Catalog records and unapproved evidence are workspace-owned and deduplicated within that workspace. A researcher must provide reviewed evidence with `sharingApproved: true` before records become globally shared.
+- Source evidence is stored separately, with observed time, source URL, confidence, and sharing approval. Workspace saves and campaign events are not included in shared records.
 
 ## Validation results
 
-- Prisma schema validation: passed.
-- Prisma Client generation: passed.
-- TypeScript checks across all workspaces: passed.
-- Dashboard production build: passed.
-- `npm audit`: 0 vulnerabilities after updating Zod and overriding the vulnerable Prisma CLI transitive `effect` dependency to its patched 3.22.6 release.
-- Migration SQL generated from an empty PostgreSQL schema. It could not be applied locally because this machine has no Docker CLI and nothing is listening on PostgreSQL port 5432.
+- Prisma schema validation and client generation: passed.
+- Local PostgreSQL 17 migrations: applied successfully.
+- TypeScript checks across all workspaces: passed after current catalog implementation.
+- Full monorepo production build: passed after current catalog implementation.
+- `npm audit`: 0 vulnerabilities at last check.
 
-## Remaining blockers
+## Remaining work
 
-1. Start a local PostgreSQL server and run `npm run db:migrate` to apply and verify the migration end to end.
-2. Configure a transactional email provider before enabling production signup, verification, password reset, or workspace invitations.
-3. Provide an authorized Explee prospect database API or other licensed source to populate and search the shared inventory.
-4. The full monorepo production build still stops at the WXT extension because the extension entrypoints are intentionally pending design approval. Dashboard production build succeeds.
+1. Connect a research agent to approved discovery sources. No live crawler/search provider is configured, so new prospects cannot yet be discovered automatically.
+2. Connect the sign-in UI to account state, add sign-out, and show the active workspace in navigation.
+3. Add record corrections, suppression/removal, freshness refresh, and source-policy administration.
+4. Configure transactional email before enabling production sign-up, verification, password resets, or invitations.

@@ -1,6 +1,6 @@
 # SalesPilot AI
 
-A modular monorepo for the SalesPilot outbound prospecting product. The approved design system and review prototype are in `DESIGN-SYSTEM.md` and `design-review.html`. The dashboard preview includes Overview, Companies, Leads, prospect database search, campaign setup/workbench, and Replies screens.
+A modular monorepo for the SalesPilot outbound prospecting product. The approved design system and review prototype are in `DESIGN-SYSTEM.md` and `design-review.html`. Overview, Companies, Leads, campaign, and Replies remain preview screens; the Prospect database now searches SalesPilot's own PostgreSQL catalog and saves visible records to an authenticated workspace.
 
 Project progress and pending work are tracked in [`AI/project-checklist.md`](AI/project-checklist.md).
 
@@ -21,17 +21,15 @@ Project progress and pending work are tracked in [`AI/project-checklist.md`](AI/
 6. Apply the schema locally with `npm run db:migrate`.
 7. Start the dashboard with `npm run dev:dashboard`.
 
-`EXPLEE_API_KEY` is used only by the server-side company search route. The endpoint requires an authenticated user with active workspace membership and is fixed to page 1, 10 results, and no enrichment criteria. This keeps requests within Explee's 10-result free zone without pagination, but the provider still requires a positive credit balance and may enforce free-search quotas. Do not prefix provider keys with `NEXT_PUBLIC_` or expose them in dashboard or extension bundles.
-
-`POST /api/prospects/search/companies` accepts `{ "definition": "..." }`. Live searches remain unavailable until an authorized Explee API key is configured. See [Explee's API docs](https://api.explee.com/public/api/docs) and [API key settings](https://explee.com/app-auto-gtm/api-keys).
+`GET /api/prospects/search?q=...&type=companies|people` searches SalesPilot's own prospect catalog. `POST /api/prospects/saves` saves a visible company or person to the active workspace. Both require an authenticated workspace member. The server-only catalog ingestion service deduplicates companies by normalized domain and contacts within a company by normalized email or profile URL. Evidence must explicitly approve sharing before a record becomes visible across workspaces. API credentials for future research connectors must remain server-side and must never be included in dashboard or extension bundles.
 
 ## Phase 2: database and authentication
 
 - Better Auth email/password routes are mounted at `/api/auth/*`.
 - Better Auth organizations and memberships define workspace access.
 - `requireOrganizationMember` and `requireOrganizationAdmin` enforce membership before tenant-scoped server work.
-- Shared prospect company/person records are separate from organization-owned saves and campaigns.
+- SalesPilot owns the shared prospect company/person catalog; source evidence is stored with each record, while organization-owned saves and campaigns stay separate.
 - Campaigns explicitly support database, website, or combined prospect discovery.
-- No prospect records are seeded or represented as live Explee data. Connecting a licensed Explee prospect source/API remains a separate integration step.
+- The prospect catalog is owned by SalesPilot. Shared visibility is gated by explicit source approval; workspace saves and campaign activity are tenant-scoped. No demo records are presented as live prospect data.
 - New production signups stay disabled and verification is required until an email delivery provider is configured. Local development keeps sign-up enabled.
 - The local database migration has been applied on this development machine. `.env.local` contains a machine-local PostgreSQL URL and generated development auth secret; it is ignored by Git.

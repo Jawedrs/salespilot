@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { authClient } from "@/lib/auth-client";
 import {
   Activity, Building2, ChevronDown, Command, Database, Inbox, LayoutDashboard,
   LifeBuoy, Menu, Plus, Search, Users, X,
@@ -24,7 +25,13 @@ function isActive(pathname: string, href: string) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { data: session } = authClient.useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  if (pathname === "/sign-in" || pathname === "/sign-up") {
+    return <div className="auth-layout">{children}</div>;
+  }
 
   const navLinks = (
     <>
@@ -83,11 +90,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </form>
           <div className="topbar-spacer" />
           <div className="topbar-context"><span className="context-dot" />Preview mode</div>
-          <button className="topbar-avatar" type="button" aria-label="Account menu">MC</button>
+          {session ? <button className="topbar-auth-link" type="button" onClick={async () => { await authClient.signOut(); router.replace("/sign-in"); router.refresh(); }}>Sign out</button> : <Link className="topbar-auth-link" href="/sign-in">Sign in</Link>}
         </header>
         <div className="preview-banner">
           <span className="preview-label"><span className="preview-mark" />Sample workspace</span>
-          <span className="preview-copy">Illustrative records · live database and integrations aren’t connected</span>
+          <span className="preview-copy">Workspace screens are in preview · prospect catalog is connected, research sources are pending</span>
           <Link href="/database">Explore prospect database <Database size={14} /></Link>
         </div>
         <main className="main-content">{children}</main>
