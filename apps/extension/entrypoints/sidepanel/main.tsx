@@ -13,16 +13,9 @@ function SidePanel() {
   const [mode, setMode] = useState<"website" | "database">("website");
 
   useEffect(() => {
-    chrome.tabs.query({ active: true, lastFocusedWindow: true }, ([tab]) => {
-      if (!tab?.url) return;
-      try {
-        const url = new URL(tab.url);
-        if (url.protocol === "http:" || url.protocol === "https:") {
-          setPage({ hostname: url.hostname.replace(/^www\./, ""), url: url.origin });
-        }
-      } catch {
-        setPage(null);
-      }
+    chrome.runtime.sendMessage({ type: "salespilot:get-active-page" }, (activePage: PageContext) => {
+      if (chrome.runtime.lastError) return;
+      setPage(activePage);
     });
   }, []);
 

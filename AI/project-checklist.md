@@ -29,7 +29,7 @@ Use this file as the source of truth for project progress. Check an item only wh
 
 ## Phase 2 — Database and authentication
 
-**Status: Partial. The schema is applied to local PostgreSQL and basic local account/workspace creation is verified. Production email delivery, logout, tenant-isolation checks, and prospect-source integration remain.**
+**Status: Partial. Schema is applied to local PostgreSQL; sign-up, sign-in, logout, and a cross-tenant organization-read denial have been verified. Production email delivery, application-data tenant checks, and prospect-source integration remain.**
 
 - [x] Define Prisma models for Better Auth, organizations, memberships, invitations, shared companies/people, workspace saves, campaigns, segments, and campaign prospects.
 - [x] Represent database, website, and combined discovery modes.
@@ -40,7 +40,8 @@ Use this file as the source of truth for project progress. Check an item only wh
 - [x] Add shared Zod schemas for campaign input and prospect search filters.
 - [x] Start local PostgreSQL 17 and apply the migration with `npm run db:migrate`.
 - [x] Verify registration, login/session creation, and organization creation against PostgreSQL.
-- [ ] Verify logout and tenant isolation against PostgreSQL.
+- [x] Verify sign-out invalidates its session and a second account cannot read another workspace through Better Auth (403).
+- [ ] Verify tenant isolation through application data APIs when those APIs are implemented.
 - [ ] Configure email delivery and verification before enabling production sign-up, password reset, or invitations. Production sign-up is currently disabled.
 - [ ] Connect an authorized Explee prospect-data API or another licensed data provider. The schema is not a connection to Explee's live database.
 
@@ -62,11 +63,12 @@ Use this file as the source of truth for project progress. Check an item only wh
 
 ## Phase 4 — Chrome Extension
 
-**Status: Partial. A loadable Manifest V3 side panel now builds and opens campaign setup with the chosen discovery source and current site origin. Live prospect discovery, saving, pairing, and a Chrome load-through check remain.**
+**Status: Partial. The Manifest V3 side panel loads and opens in Chrome; live prospect discovery, saving, pairing, and confirmation that the latest build reads the current site context remain.**
 
 - [x] Implement the approved Side Panel prospect discovery UI for website matching and database search paths.
 - [x] Add a minimum-permission Manifest V3 configuration and side panel/background entrypoints (`sidePanel`, `activeTab`).
-- [x] Build the extension for Chrome; load-through in Chrome remains to be verified.
+- [x] Build and load the unpacked extension in Chrome; opening the Side Panel is verified.
+- [ ] Verify the updated toolbar action passes the active website into the Side Panel.
 - [ ] Support database prospect discovery and business-website matching.
 - [ ] Add authorized page-content extraction with bounded inputs and SSRF protections on server fetches.
 - [ ] Save selected prospects to the signed-in workspace.
@@ -105,9 +107,9 @@ Use this file as the source of truth for project progress. Check an item only wh
 - Dashboard production build: **passed** (`npm run build --workspace @salespilot/dashboard`).
 - `npm audit`: **0 vulnerabilities** at last run.
 - Full monorepo production build: **passed** (dashboard and Chrome MV3 extension).
-- Chrome extension output: **built** to `apps/extension/.output/chrome-mv3`; load-through in Chrome remains unverified.
+- Chrome extension output: **built** to `apps/extension/.output/chrome-mv3` and loaded in Chrome; the Side Panel opens, while current-site context verification remains pending for the latest build.
 - Local PostgreSQL 17: **running** on `127.0.0.1:5432`; SCRAM password authentication is configured. Initial migration applied and Prisma Client generated.
-- Better Auth: **verified locally** for email/password sign-up, sign-in/session creation, and organization creation; logout and tenant isolation remain unverified.
+- Better Auth: **verified locally** for email/password sign-up, sign-in/session creation, organization creation, sign-out/session invalidation, and denial of a cross-tenant organization read (403). Application data APIs do not exist yet for deeper isolation checks.
 - Dashboard dev server: running on `http://localhost:3000` (HTTP 200 for the implemented routes).
 - Dashboard routes `/`, `/companies`, `/leads`, `/database`, `/campaigns`, `/campaigns/new`, `/campaigns/demo`, and `/replies`: **HTTP 200**.
 - Dashboard Overview screenshot: [`screenshots/overview.png`](../screenshots/overview.png).
