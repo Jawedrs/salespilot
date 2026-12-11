@@ -5,6 +5,10 @@ export default defineConfig({
     name: "SalesPilot AI",
     description: "Find prospective customers for your business.",
     version: "0.1.0",
-    permissions: ["sidePanel"],
+    permissions: ["sidePanel", "activeTab"],
+    action: {},
+    side_panel: {
+      default_path: "sidepanel.html",
+    },
   },
 });

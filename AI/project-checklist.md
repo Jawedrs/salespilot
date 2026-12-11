@@ -62,14 +62,14 @@ Use this file as the source of truth for project progress. Check an item only wh
 
 ## Phase 4 — Chrome Extension
 
-**Status: Not started. WXT currently fails because `apps/extension/entrypoints` is empty.**
+**Status: Partial. A loadable Manifest V3 side panel now builds and opens campaign setup with the chosen discovery source and current site origin. Live prospect discovery, saving, pairing, and a Chrome load-through check remain.**
 
-- [ ] Implement approved Side Panel UI.
-- [ ] Add minimum-permission Manifest V3 configuration and extension entrypoints.
+- [x] Implement the approved Side Panel prospect discovery UI for website matching and database search paths.
+- [x] Add a minimum-permission Manifest V3 configuration and side panel/background entrypoints (`sidePanel`, `activeTab`).
+- [x] Build the extension for Chrome; load-through in Chrome remains to be verified.
 - [ ] Support database prospect discovery and business-website matching.
 - [ ] Add authorized page-content extraction with bounded inputs and SSRF protections on server fetches.
 - [ ] Save selected prospects to the signed-in workspace.
-- [ ] Build and load the extension locally in Chrome.
 
 ## Phase 5 — Secure extension pairing
 
@@ -104,7 +104,8 @@ Use this file as the source of truth for project progress. Check an item only wh
 - Prisma schema validation/client generation: **passed**.
 - Dashboard production build: **passed** (`npm run build --workspace @salespilot/dashboard`).
 - `npm audit`: **0 vulnerabilities** at last run.
-- Full monorepo build: **blocked** by the missing WXT entrypoint (`apps/extension/entrypoints` is empty); dashboard workspace built successfully first.
+- Full monorepo production build: **passed** (dashboard and Chrome MV3 extension).
+- Chrome extension output: **built** to `apps/extension/.output/chrome-mv3`; load-through in Chrome remains unverified.
 - Local PostgreSQL 17: **running** on `127.0.0.1:5432`; SCRAM password authentication is configured. Initial migration applied and Prisma Client generated.
 - Better Auth: **verified locally** for email/password sign-up, sign-in/session creation, and organization creation; logout and tenant isolation remain unverified.
 - Dashboard dev server: running on `http://localhost:3000` (HTTP 200 for the implemented routes).
