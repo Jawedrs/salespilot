@@ -1,0 +1,290 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DiscoveryMode {
+  DATABASE
+  WEBSITE
+  COMBINED
+}
+
+enum CampaignStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+enum CampaignProspectStatus {
+  IDENTIFIED
+  SAVED
+  EMAIL_DRAFTED
+  EMAIL_APPROVED
+  SENT
+  REPLIED
+  POSITIVE_REPLY
+  MEETING_BOOKED
+  NOT_INTERESTED
+  BOUNCED
+}
+
+model User {
+  id            String       @id
+  name          String
+  email         String
+  emailVerified Boolean      @default(false)
+  image         String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  members       Member[]
+  invitations   Invitation[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id                   String   @id
+  expiresAt            DateTime
+  token                String
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  ipAddress            String?
+  userAgent            String?
+  userId               String
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeOrganizationId String?
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model Organization {
+  id          String       @id
+  name        String
+  slug        String
+  logo        String?
+  createdAt   DateTime
+  metadata    String?
+  members     Member[]
+  invitations Invitation[]
+  campaigns Campaign[]
+  savedCompanies SavedCompany[]
+  savedPeople SavedPerson[]
+
+  @@unique([slug])
+  @@map("organization")
+}
+
+model Member {
+  id             String       @id
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           String       @default("member")
+  createdAt      DateTime
+  createdCampaigns Campaign[] @relation("CampaignCreator")
+  savedCompanies SavedCompany[]
+  savedPeople SavedPerson[]
+
+  @@index([organizationId])
+  @@index([userId])
+  @@unique([organizationId, userId])
+  @@map("member")
+}
+
+model Invitation {
+  id             String       @id
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email          String
+  role           String?
+  status         String       @default("pending")
+  expiresAt      DateTime
+  createdAt      DateTime     @default(now())
+  inviterId      String
+  user           User         @relation(fields: [inviterId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([email])
+  @@map("invitation")
+}
+
+// Explee's database records are shared prospect inventory. Workspace-owned
+// saves and campaigns are separate so one tenant's selections stay private.
+model ProspectCompany {
+  id              String       @id @default(cuid())
+  source          String
+  sourceId        String
+  name            String
+  domain          String?
+  website         String?
+  description     String?      @db.Text
+  industry        String?
+  employeeRange   String?
+  countryCode     String?
+  city            String?
+  attributes      Json?
+  updatedAt       DateTime     @updatedAt
+  people          ProspectPerson[]
+  savedBy         SavedCompany[]
+  campaignEntries CampaignProspect[]
+
+  @@unique([source, sourceId])
+  @@index([domain])
+  @@index([countryCode, industry])
+  @@map("prospect_company")
+}
+
+model ProspectPerson {
+  id              String       @id @default(cuid())
+  source          String
+  sourceId        String
+  companyId       String
+  company         ProspectCompany @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  fullName        String
+  firstName       String?
+  lastName        String?
+  title           String?
+  department      String?
+  email           String?
+  emailStatus     String?
+  profileUrl      String?
+  countryCode     String?
+  attributes      Json?
+  updatedAt       DateTime     @updatedAt
+  savedBy         SavedPerson[]
+  campaignEntries CampaignProspect[]
+
+  @@unique([source, sourceId])
+  @@unique([id, companyId])
+  @@index([companyId])
+  @@index([email])
+  @@index([title, department])
+  @@map("prospect_person")
+}
+
+model SavedCompany {
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  companyId      String
+  company        ProspectCompany @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  savedByUserId  String
+  savedBy        Member       @relation(fields: [organizationId, savedByUserId], references: [organizationId, userId], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+
+  @@id([organizationId, companyId])
+  @@map("saved_company")
+}
+
+model SavedPerson {
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  personId       String
+  person         ProspectPerson @relation(fields: [personId], references: [id], onDelete: Cascade)
+  savedByUserId  String
+  savedBy        Member       @relation(fields: [organizationId, savedByUserId], references: [organizationId, userId], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+
+  @@id([organizationId, personId])
+  @@map("saved_person")
+}
+
+model Campaign {
+  id             String          @id @default(cuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdById    String
+  createdBy      Member          @relation("CampaignCreator", fields: [organizationId, createdById], references: [organizationId, userId], onDelete: Restrict)
+  name           String
+  status         CampaignStatus  @default(DRAFT)
+  discoveryMode  DiscoveryMode   @default(DATABASE)
+  websiteUrl     String?
+  sellerProfile  Json?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  segments       BuyerSegment[]
+  prospects      CampaignProspect[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, status, updatedAt])
+  @@map("campaign")
+}
+
+model BuyerSegment {
+  id          String              @id @default(cuid())
+  campaignId  String
+  campaign    Campaign            @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  name        String
+  description String?             @db.Text
+  criteria    Json?
+  fitScore    Int?
+  createdAt   DateTime            @default(now())
+  prospects   CampaignProspect[]
+
+  @@index([campaignId])
+  @@unique([id, campaignId])
+  @@map("buyer_segment")
+}
+
+model CampaignProspect {
+  id             String           @id @default(cuid())
+  campaignId     String
+  organizationId String
+  campaign       Campaign         @relation(fields: [campaignId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  companyId      String
+  company        ProspectCompany  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  personId       String
+  person         ProspectPerson   @relation(fields: [personId, companyId], references: [id, companyId], onDelete: Restrict)
+  segmentId      String?
+  segment        BuyerSegment?    @relation(fields: [segmentId, campaignId], references: [id, campaignId], onDelete: Cascade)
+  status         CampaignProspectStatus @default(IDENTIFIED)
+  createdAt      DateTime         @default(now())
+
+  @@unique([campaignId, personId])
+  @@index([organizationId, status])
+  @@index([companyId])
+  @@map("campaign_prospect")
+}
