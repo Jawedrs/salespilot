@@ -1,6 +1,6 @@
 # SalesPilot AI
 
-A modular monorepo for the SalesPilot outbound prospecting product. The design system and review prototype are in `DESIGN-SYSTEM.md` and `design-review.html`. Dashboard and extension screens are intentionally not scaffolded until the design direction is approved.
+A modular monorepo for the SalesPilot outbound prospecting product. The approved design system and review prototype are in `DESIGN-SYSTEM.md` and `design-review.html`. The dashboard preview includes Overview, Companies, Leads, prospect database search, campaign setup/workbench, and Replies screens.
 
 Project progress and pending work are tracked in [`AI/project-checklist.md`](AI/project-checklist.md).
 
@@ -16,7 +16,7 @@ Project progress and pending work are tracked in [`AI/project-checklist.md`](AI/
 1. Install Node.js 22.12+ and npm 10.9+.
 2. Copy `.env.example` to `.env.local`, set a random `BETTER_AUTH_SECRET` (at least 32 characters), then add local credentials. Keep `.env.local` private.
 3. Run `npm install`.
-4. Start PostgreSQL with `docker compose up -d postgres`.
+4. Start PostgreSQL 17 with `docker compose up -d postgres` (or use a local PostgreSQL 17 server).
 5. Generate the Prisma client with `npm run db:generate`.
 6. Apply the schema locally with `npm run db:migrate`.
 7. Start the dashboard with `npm run dev:dashboard`.
@@ -32,3 +32,4 @@ Project progress and pending work are tracked in [`AI/project-checklist.md`](AI/
 - Campaigns explicitly support database, website, or combined prospect discovery.
 - No prospect records are seeded or represented as live Explee data. Connecting a licensed Explee prospect source/API remains a separate integration step.
 - New production signups stay disabled and verification is required until an email delivery provider is configured. Local development keeps sign-up enabled.
+- The local database migration has been applied on this development machine. `.env.local` contains a machine-local PostgreSQL URL and generated development auth secret; it is ignored by Git.

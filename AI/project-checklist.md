@@ -29,7 +29,7 @@ Use this file as the source of truth for project progress. Check an item only wh
 
 ## Phase 2 — Database and authentication
 
-**Status: Partial. Schema, migration file, auth routes, and access helpers exist. PostgreSQL migration has not been applied and auth has not been exercised against a live database.**
+**Status: Partial. The schema is applied to local PostgreSQL and basic local account/workspace creation is verified. Production email delivery, logout, tenant-isolation checks, and prospect-source integration remain.**
 
 - [x] Define Prisma models for Better Auth, organizations, memberships, invitations, shared companies/people, workspace saves, campaigns, segments, and campaign prospects.
 - [x] Represent database, website, and combined discovery modes.
@@ -38,8 +38,9 @@ Use this file as the source of truth for project progress. Check an item only wh
 - [x] Add auth API route and client configuration.
 - [x] Add server helpers that verify organization membership and admin role.
 - [x] Add shared Zod schemas for campaign input and prospect search filters.
-- [ ] Start PostgreSQL and apply the migration with `npm run db:migrate`.
-- [ ] Verify registration, login, logout, organization creation, sessions, and tenant isolation against PostgreSQL.
+- [x] Start local PostgreSQL 17 and apply the migration with `npm run db:migrate`.
+- [x] Verify registration, login/session creation, and organization creation against PostgreSQL.
+- [ ] Verify logout and tenant isolation against PostgreSQL.
 - [ ] Configure email delivery and verification before enabling production sign-up, password reset, or invitations. Production sign-up is currently disabled.
 - [ ] Connect an authorized Explee prospect-data API or another licensed data provider. The schema is not a connection to Explee's live database.
 
@@ -101,10 +102,11 @@ Use this file as the source of truth for project progress. Check an item only wh
 
 - TypeScript: **passed** across all current workspaces.
 - Prisma schema validation/client generation: **passed**.
-- Dashboard production build: **passed** after the last UI changes.
+- Dashboard production build: **passed** (`npm run build --workspace @salespilot/dashboard`).
 - `npm audit`: **0 vulnerabilities** at last run.
-- Full monorepo build: **blocked** by the missing WXT entrypoint (`apps/extension/entrypoints` is empty).
-- Local PostgreSQL: **unavailable**; Docker CLI is missing and port 5432 is closed.
+- Full monorepo build: **blocked** by the missing WXT entrypoint (`apps/extension/entrypoints` is empty); dashboard workspace built successfully first.
+- Local PostgreSQL 17: **running** on `127.0.0.1:5432`; SCRAM password authentication is configured. Initial migration applied and Prisma Client generated.
+- Better Auth: **verified locally** for email/password sign-up, sign-in/session creation, and organization creation; logout and tenant isolation remain unverified.
 - Dashboard dev server: running on `http://localhost:3000` (HTTP 200 for the implemented routes).
 - Dashboard routes `/`, `/companies`, `/leads`, `/database`, `/campaigns`, `/campaigns/new`, `/campaigns/demo`, and `/replies`: **HTTP 200**.
 - Dashboard Overview screenshot: [`screenshots/overview.png`](../screenshots/overview.png).

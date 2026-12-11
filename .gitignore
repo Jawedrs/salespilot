@@ -6,6 +6,7 @@ apps/dashboard/src/generated/prisma/
 dist/
 coverage/
 *.tsbuildinfo
+.local-pg/
 .env
 .env.*
 !.env.example
