@@ -21,7 +21,9 @@ Project progress and pending work are tracked in [`AI/project-checklist.md`](AI/
 6. Apply the schema locally with `npm run db:migrate`.
 7. Start the dashboard with `npm run dev:dashboard`.
 
-`AI_PROVIDER_API_KEY` is reserved for server-side use until the provider is confirmed. Do not prefix provider keys with `NEXT_PUBLIC_` or expose them in extension bundles.
+`EXPLEE_API_KEY` is used only by the server-side company search route. The endpoint requires an authenticated user with active workspace membership and is fixed to page 1, 10 results, and no enrichment criteria. This keeps requests within Explee's 10-result free zone without pagination, but the provider still requires a positive credit balance and may enforce free-search quotas. Do not prefix provider keys with `NEXT_PUBLIC_` or expose them in dashboard or extension bundles.
+
+`POST /api/prospects/search/companies` accepts `{ "definition": "..." }`. Live searches remain unavailable until an authorized Explee API key is configured. See [Explee's API docs](https://api.explee.com/public/api/docs) and [API key settings](https://explee.com/app-auto-gtm/api-keys).
 
 ## Phase 2: database and authentication
 

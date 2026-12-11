@@ -29,7 +29,7 @@ Use this file as the source of truth for project progress. Check an item only wh
 
 ## Phase 2 — Database and authentication
 
-**Status: Partial. Schema is applied to local PostgreSQL; sign-up, sign-in, logout, and a cross-tenant organization-read denial have been verified. Production email delivery, application-data tenant checks, and prospect-source integration remain.**
+**Status: Partial. Schema is applied to local PostgreSQL; sign-up, sign-in, logout, and a cross-tenant organization-read denial have been verified. A workspace-gated prospect search route exists, but live provider access and persistence-level tenant checks remain.**
 
 - [x] Define Prisma models for Better Auth, organizations, memberships, invitations, shared companies/people, workspace saves, campaigns, segments, and campaign prospects.
 - [x] Represent database, website, and combined discovery modes.
@@ -41,9 +41,9 @@ Use this file as the source of truth for project progress. Check an item only wh
 - [x] Start local PostgreSQL 17 and apply the migration with `npm run db:migrate`.
 - [x] Verify registration, login/session creation, and organization creation against PostgreSQL.
 - [x] Verify sign-out invalidates its session and a second account cannot read another workspace through Better Auth (403).
-- [ ] Verify tenant isolation through application data APIs when those APIs are implemented.
+- [ ] Verify tenant isolation for persisted prospect saves and campaigns when their application APIs are implemented.
 - [ ] Configure email delivery and verification before enabling production sign-up, password reset, or invitations. Production sign-up is currently disabled.
-- [ ] Connect an authorized Explee prospect-data API or another licensed data provider. The schema is not a connection to Explee's live database.
+- [ ] Add and validate an authorized Explee API key, then run a live prospect search. The server-only company-search endpoint is implemented, workspace-gated, and capped at the first 10 results without enrichment; the schema and endpoint do not provide data until the key is configured.
 
 ## Phase 3 — Dashboard UI
 
@@ -110,6 +110,8 @@ Use this file as the source of truth for project progress. Check an item only wh
 - Chrome extension output: **built** to `apps/extension/.output/chrome-mv3` and loaded in Chrome; the Side Panel opens, while current-site context verification remains pending for the latest build.
 - Local PostgreSQL 17: **running** on `127.0.0.1:5432`; SCRAM password authentication is configured. Initial migration applied and Prisma Client generated.
 - Better Auth: **verified locally** for email/password sign-up, sign-in/session creation, organization creation, sign-out/session invalidation, and denial of a cross-tenant organization read (403). Application data APIs do not exist yet for deeper isolation checks.
+- Prospect source: **server-side Explee company-search endpoint implemented** at `/api/prospects/search/companies`; requires authenticated active workspace membership, limits request definition length, uses a fixed provider URL and 30s timeout, strips upstream data to an explicit company schema, and maps provider quota/credit errors safely. Not live-verified because `EXPLEE_API_KEY` is not configured; provider requires a positive balance even within its free result allowance.
+- Prospect search access check: **unauthenticated POST returned HTTP 401** before provider access; dashboard returned HTTP 200 while dev server was running.
 - Dashboard dev server: running on `http://localhost:3000` (HTTP 200 for the implemented routes).
 - Dashboard routes `/`, `/companies`, `/leads`, `/database`, `/campaigns`, `/campaigns/new`, `/campaigns/demo`, and `/replies`: **HTTP 200**.
 - Dashboard Overview screenshot: [`screenshots/overview.png`](../screenshots/overview.png).
